@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strconv"
 )
 
 func main() {
@@ -35,4 +36,27 @@ func main() {
 			fmt.Println("Нет такой команды: " + cmd)
 		}
 	}
+}
+
+func minutes(t string) int {
+	if len(t) != 5 || t[2] != ':' {
+		return -1
+	}
+	for i, c := range t {
+		if i != 2 && (c < '0' || c > '9') {
+			return -1
+		}
+	}
+	h, err := strconv.Atoi(t[:2])
+	if err != nil {
+		return -1
+	}
+	m, err := strconv.Atoi(t[3:])
+	if err != nil {
+		return -1
+	}
+	if h > 23 || m > 59 {
+		return -1
+	}
+	return h*60 + m
 }
