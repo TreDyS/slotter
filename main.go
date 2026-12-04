@@ -43,6 +43,19 @@ func main() {
 			fmt.Scan(&t, &client)
 			book(t, client)
 
+		case "cancel":
+			var t string
+			fmt.Scan(&t)
+			cancel(t)
+
+		case "free":
+			free()
+
+		case "move":
+			var from, to string
+			fmt.Scan(&from, &to)
+			move(from, to)
+
 		default:
 			fmt.Println("Нет такой команды: " + cmd)
 		}
@@ -63,7 +76,7 @@ func book(t, client string) {
 		return
 	}
 	slots[i].Client = client
-	fmt.Println("Записал на " + t + " : " + client)
+	fmt.Println("Записал на " + t + ": " + client)
 }
 
 func minutes(t string) int {
@@ -142,4 +155,63 @@ func list() {
 			fmt.Println(s.Time + " " + s.Client)
 		}
 	}
+}
+
+func cancel(t string) {
+	if !validTime(t) {
+		return
+	}
+	i := find(t)
+	if i == -1 {
+		fmt.Println("Слота " + t + " нет")
+		return
+	}
+	if slots[i].Client == "" {
+		fmt.Println("На " + t + " никто не записан")
+		return
+	}
+	client := slots[i].Client
+	slots[i].Client = ""
+	fmt.Println("Отменил запись на " + t + ": " + client)
+}
+
+func free() {
+	if len(slots) == 0 {
+		fmt.Println("Слотов пока нет")
+		return
+	}
+	count := 0
+	for _, s := range slots {
+		if s.Client == "" {
+			count++
+		}
+	}
+	fmt.Println("Свободно: " + strconv.Itoa(count) + " из " + strconv.Itoa(len(slots)))
+}
+
+func move(from, to string) {
+	if !validTime(from) || !validTime(to) {
+		return
+	}
+	i := find(from)
+	if i == -1 {
+		fmt.Println("Слота " + from + " нет")
+		return
+	}
+	if slots[i].Client == "" {
+		fmt.Println("На " + from + " никто не записан")
+		return
+	}
+	j := find(to)
+	if j == -1 {
+		fmt.Println("Слота " + to + " нет")
+		return
+	}
+	if slots[j].Client != "" {
+		fmt.Println("Слот " + to + " уже занят")
+		return
+	}
+	slots[j].Client = slots[i].Client
+	slots[i].Client = ""
+	fmt.Println("Перенес на " + to + ": " + slots[j].Client + " (было " + from + ")")
 }
