@@ -20,15 +20,15 @@ func main() {
 	fmt.Println("Привет, " + name + "! Я Slotter, веду твое расписание")
 	fmt.Println("Команды: add, book, cancel, move, list, free, exit")
 
+loop:
 	for {
 		var cmd string
 		fmt.Scan(&cmd)
 
-		if cmd == "exit" {
-			break
-		}
-
 		switch cmd {
+
+		case "exit":
+			break loop
 
 		case "add":
 			var t string
