@@ -6,7 +6,8 @@ import (
 )
 
 type Slot struct {
-	Time string
+	Time   string
+	Client string
 }
 
 var slots []Slot
@@ -33,12 +34,36 @@ func main() {
 			var t string
 			fmt.Scan(&t)
 			add(t)
+
 		case "list":
 			list()
+
+		case "book":
+			var t, client string
+			fmt.Scan(&t, &client)
+			book(t, client)
+
 		default:
 			fmt.Println("Нет такой команды: " + cmd)
 		}
 	}
+}
+
+func book(t, client string) {
+	if !validTime(t) {
+		return
+	}
+	i := find(t)
+	if i == -1 {
+		fmt.Println("Слота " + t + " нет")
+		return
+	}
+	if slots[i].Client != "" {
+		fmt.Println("Слот " + t + " уже занят")
+		return
+	}
+	slots[i].Client = client
+	fmt.Println("Записал на " + t + " : " + client)
 }
 
 func minutes(t string) int {
@@ -111,6 +136,10 @@ func list() {
 		return
 	}
 	for _, s := range slots {
-		fmt.Println(s.Time + " свободно")
+		if s.Client == "" {
+			fmt.Println(s.Time + " свободно")
+		} else {
+			fmt.Println(s.Time + " " + s.Client)
+		}
 	}
 }
